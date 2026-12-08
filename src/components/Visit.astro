@@ -1,0 +1,189 @@
+---
+import { business, fullAddress, hours } from '../data/site';
+import { formatTime } from '../data/time';
+import Photo from './Photo.astro';
+---
+
+<section class="visit snap" id="visit" aria-labelledby="visit-title">
+  <div class="visit__photo frame" data-reveal>
+    <Photo name="windowSeat" ratio={1} sizes="(min-width: 1024px) 50vw, 100vw" />
+  </div>
+
+  <div class="visit__body">
+    <div class="head">
+      <p class="label" data-reveal><b>01</b> Visit</p>
+      <h2 id="visit-title" data-reveal>Find us on Bleecker Street</h2>
+      <p>Five minutes on foot from Christopher St station. Counter seats are walk-in; tables in the evening by request.</p>
+    </div>
+
+    <div class="visit__cols">
+      <div class="block">
+        <h3 class="block__title">Address</h3>
+        <address>{fullAddress}</address>
+        <a class="btn btn--line" href={business.mapUrl} target="_blank" rel="noopener noreferrer">Get directions</a>
+      </div>
+
+      <div class="block">
+        <h3 class="block__title">Opening hours</h3>
+        <table class="hours">
+          <caption class="visually-hidden">Opening hours, every day</caption>
+          <tbody>
+            {hours.map((h) => (
+              <tr data-hours-day={h.day}>
+                <th scope="row">{h.label}</th>
+                {h.open && h.close ? (
+                  <>
+                    <td class="hours__from">{formatTime(h.open)}</td>
+                    <td class="hours__dash" aria-hidden="true">–</td>
+                    <td class="hours__to"><span class="visually-hidden">to </span>{formatTime(h.close)}</td>
+                  </>
+                ) : (
+                  <td colspan="3">Closed</td>
+                )}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .visit {
+    display: grid;
+    background: var(--cream);
+  }
+  .visit__photo {
+    border-radius: 0;
+    height: clamp(200px, 34svh, 340px);
+  }
+  .visit__body {
+    padding: var(--section-pad) var(--gutter);
+    min-width: 0;
+  }
+  .visit__cols {
+    display: grid;
+    gap: var(--s-6) var(--s-7);
+  }
+  .block {
+    display: grid;
+    gap: var(--s-3);
+    align-content: start;
+    justify-items: start;
+  }
+  .block__title {
+    font-family: var(--font-body);
+    font-size: var(--t-sm);
+    font-weight: 600;
+    letter-spacing: 0;
+    color: var(--ink-mute);
+  }
+  address {
+    font-style: normal;
+    font-family: var(--font-display);
+    font-size: var(--t-xl);
+    line-height: 1.25;
+  }
+  .hours {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+  .hours th,
+  .hours td {
+    padding: var(--s-2) 0;
+    border-bottom: 1px solid var(--line);
+    font-weight: 400;
+    text-align: left;
+  }
+  .hours td {
+    text-align: right;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  /* open | – | close in their own columns, so every row lines up */
+  .hours .hours__dash {
+    width: 1.6em;
+    padding-inline: 0;
+    text-align: center;
+  }
+  .hours .hours__from,
+  .hours .hours__to {
+    width: 1%;
+  }
+  .hours tr[aria-current] :is(th, td) {
+    font-weight: 600;
+  }
+  .hours tr[aria-current] th::after {
+    content: 'Today';
+    margin-left: var(--s-2);
+    padding: 1px 6px;
+    background: var(--espresso);
+    color: var(--cream);
+    font-size: 0.8125rem;
+    border-radius: var(--radius);
+  }
+
+  .visit__cols {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  @media (min-width: 1024px) {
+    .visit {
+      grid-template-columns: 1fr 1fr;
+      align-items: stretch;
+    }
+    /* The photo fills its half but never sets the height (its square shape would stretch the screen) */
+    .visit__photo {
+      position: relative;
+      aspect-ratio: auto;
+      height: auto;
+      min-height: 0;
+    }
+    .visit__photo :global(img) {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+    .visit__body {
+      display: grid;
+      align-content: center;
+      padding: calc(var(--header-h) + var(--s-5)) max(var(--gutter), calc((100vw - var(--max)) / 2)) var(--s-6) var(--s-8);
+    }
+    .visit__body .head {
+      margin-bottom: var(--s-6);
+    }
+    /* Address on the left, hours on the right (phone, email, Instagram live in the footer) */
+    .visit__cols {
+      grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+      gap: var(--s-5) var(--s-7);
+    }
+    .hours :is(th, td) {
+      padding: 6px 0;
+      font-size: 0.9375rem;
+    }
+  }
+  /* Short laptop screens */
+  @media (min-width: 1024px) and (max-height: 820px) {
+    .visit__body {
+      padding-top: calc(var(--header-h) + var(--s-2));
+      padding-bottom: var(--s-3);
+    }
+    .visit__body .head {
+      margin-bottom: var(--s-4);
+    }
+    .visit__cols {
+      gap: var(--s-3) var(--s-6);
+    }
+    .block {
+      gap: var(--s-2);
+    }
+    .hours :is(th, td) {
+      padding: 2px 0;
+    }
+    address {
+      font-size: var(--t-lg);
+    }
+  }
+</style>

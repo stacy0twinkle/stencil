@@ -1,0 +1,26 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Hero from '../components/Hero.astro';
+import Visit from '../components/Visit.astro';
+import Story from '../components/Story.astro';
+import Pause from '../components/Pause.astro';
+import Gallery from '../components/Gallery.astro';
+import GoogleReviews from '../components/GoogleReviews.astro';
+import Footer from '../components/Footer.astro';
+import { features } from '../data/site';
+
+// Page 1 — the café. Menu and reservations live on page 2 (/menu).
+// Toggle modules in src/data/site.ts → `features`.
+---
+
+<Base>
+  <Header slot="header" />
+  <Hero />
+  <Visit />
+  <Story />
+  <Pause />
+  <Gallery />
+  {features.reviews && <GoogleReviews />}
+  <Footer slot="footer" />
+</Base>

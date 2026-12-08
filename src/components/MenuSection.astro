@@ -1,0 +1,356 @@
+---
+import { menu, formatPrice } from '../data/menu';
+import Photo from './Photo.astro';
+import type { PhotoKey } from '../data/photos';
+
+const panelPhoto: Record<string, PhotoKey> = { coffee: 'cappuccino', signature: 'latteCups', bakery: 'croissantTray', evening: 'wineTable' };
+---
+
+<section class="section menu ground-stone snap fit" id="menu" aria-labelledby="menu-title">
+  <div class="wrap">
+    <div class="head">
+      <p class="label" data-reveal><b>01</b> Menu</p>
+      <h2 id="menu-title" data-reveal>Menu and prices</h2>
+      <p>Prices before tax. Ask us about allergens; the kitchen can adapt most dishes.</p>
+    </div>
+
+    <div class="tabs" role="tablist" aria-label="Menu categories" data-tabs>
+      {menu.map((cat, i) => (
+        <button
+          class="tab"
+          role="tab"
+          type="button"
+          id={`tab-${cat.id}`}
+          aria-controls={`panel-${cat.id}`}
+          aria-selected={i === 0 ? 'true' : 'false'}
+          tabindex={i === 0 ? 0 : -1}
+        >
+          {cat.label}
+        </button>
+      ))}
+    </div>
+
+    {menu.map((cat, i) => (
+      <div
+        class="panel"
+        role="tabpanel"
+        id={`panel-${cat.id}`}
+        aria-labelledby={`tab-${cat.id}`}
+        tabindex="0"
+        data-panel
+        hidden={i !== 0}
+      >
+        <div class="panel__grid">
+        <div class="panel__side">
+          <h3 class="panel__title">{cat.label}</h3>
+          {cat.note && <p class="panel__note">{cat.note}</p>}
+          <div class="frame panel__photo">
+            <Photo name={panelPhoto[cat.id] ?? 'cappuccino'} ratio={1} sizes="(min-width: 1024px) 30vw, 100vw" />
+          </div>
+        </div>
+        <ul class="items">
+          {cat.items.map((item) => (
+            <li class="item">
+              <div class="item__head">
+                <h4 class="item__name">{item.name}</h4>
+                <span class="item__leader" aria-hidden="true"></span>
+                <span class="item__price">{formatPrice(item.price)}</span>
+              </div>
+              <div class="item__meta">
+              <p class="item__desc">{item.description}</p>
+              {item.tags?.length ? (
+                <ul class="tags" aria-label="Tags">
+                  {item.tags.map((tag) => <li class={`tag tag--${tag.toLowerCase()}`}>{tag}</li>)}
+                </ul>
+              ) : null}
+              </div>
+            </li>
+          ))}
+        </ul>
+        </div>
+      </div>
+    ))}
+  </div>
+</section>
+
+<script>
+  // WAI-ARIA tabs with automatic activation and arrow / Home / End keys.
+  const list = document.querySelector<HTMLElement>('[data-tabs]');
+  if (list) {
+    const tabs = Array.from(list.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+    const select = (tab: HTMLButtonElement, focus = false) => {
+      for (const t of tabs) {
+        const on = t === tab;
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+        document.getElementById(t.getAttribute('aria-controls')!)!.hidden = !on;
+      }
+      if (focus) tab.focus();
+      tab.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+    };
+
+    list.addEventListener('click', (e) => {
+      const tab = (e.target as HTMLElement).closest<HTMLButtonElement>('[role="tab"]');
+      if (tab) select(tab);
+    });
+    list.addEventListener('keydown', (e) => {
+      const i = tabs.indexOf(document.activeElement as HTMLButtonElement);
+      if (i < 0) return;
+      const next = {
+        ArrowRight: tabs[(i + 1) % tabs.length],
+        ArrowLeft: tabs[(i - 1 + tabs.length) % tabs.length],
+        Home: tabs[0],
+        End: tabs[tabs.length - 1],
+      }[e.key];
+      if (next) {
+        e.preventDefault();
+        select(next, true);
+      }
+    });
+  }
+</script>
+
+<style>
+  .tabs {
+    display: flex;
+    gap: 0.25rem;
+    margin-inline: calc(var(--gutter) * -1);
+    padding-inline: var(--gutter);
+    overflow-x: auto;
+    scrollbar-width: none;
+    border-bottom: 1px solid var(--line);
+    scroll-snap-type: x proximity;
+  }
+  .tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .tab {
+    flex: none;
+    position: relative;
+    padding: 0.9rem 0.85rem;
+    border: 0;
+    background: none;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--ink-mute);
+    white-space: nowrap;
+    min-height: 48px;
+    cursor: pointer;
+    scroll-snap-align: start;
+    transition: color 160ms var(--ease-out);
+  }
+  .tab:first-child {
+    padding-left: 0;
+  }
+  .tab::after {
+    content: '';
+    position: absolute;
+    left: 0.85rem;
+    right: 0.85rem;
+    bottom: -1px;
+    height: 2px;
+    background: var(--terracotta);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 240ms var(--ease-out);
+  }
+  .tab:first-child::after {
+    left: 0;
+  }
+  .tab[aria-selected='true'] {
+    color: var(--espresso);
+  }
+  .tab[aria-selected='true']::after {
+    transform: scaleX(1);
+  }
+  .tab:hover {
+    color: var(--espresso);
+  }
+
+  .panel {
+    padding-top: var(--s-7);
+  }
+  .panel__grid {
+    display: grid;
+    gap: var(--s-6);
+  }
+  .panel__side {
+    display: grid;
+    gap: var(--s-3);
+    align-content: start;
+  }
+  .panel__photo {
+    display: none;
+    aspect-ratio: 1;
+    margin-top: var(--s-4);
+  }
+  .panel:focus-visible {
+    outline-offset: 8px;
+  }
+  .panel__title {
+    font-size: var(--t-xl);
+  }
+  .panel__note {
+    color: var(--ink-soft);
+    font-size: 0.9375rem;
+    max-width: 40rem;
+  }
+
+  .items {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    align-content: start;
+  }
+  .item {
+    display: grid;
+    gap: 0.3rem;
+    padding: 1.15rem 0;
+    border-top: 1px solid var(--line);
+  }
+  .item__head {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+  }
+  .item__name {
+    font-size: var(--t-lg);
+    line-height: 1.25;
+  }
+  .item__leader {
+    flex: 1;
+    min-width: 1rem;
+    border-bottom: 1px dotted var(--line-strong);
+    transform: translateY(-0.3em);
+  }
+  .item__price {
+    font-variant-numeric: tabular-nums lining-nums;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .item__desc {
+    color: var(--ink-soft);
+    font-size: 0.9375rem;
+    max-width: 34rem;
+  }
+
+  .tags {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin: 0.35rem 0 0;
+    padding: 0;
+  }
+  .tag {
+    padding: 2px var(--s-2);
+    border-radius: var(--radius);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    background: var(--cream);
+    color: var(--ink-soft);
+  }
+  .tag--popular {
+    background: var(--espresso);
+    color: var(--cream);
+  }
+  .tag--seasonal {
+    background: color-mix(in srgb, var(--terracotta) 22%, var(--cream));
+    color: #6e3f14;
+  }
+  .tag--decaf,
+  .tag--vegan {
+    background: transparent;
+    box-shadow: inset 0 0 0 1px var(--line-strong);
+  }
+
+  @media (min-width: 48rem) {
+    .tabs {
+      margin-inline: 0;
+      padding-inline: 0;
+    }
+  }
+  /* Narrow phones: tabs as an even 2 × 2 grid, all visible without sideways scrolling */
+  @media (max-width: 479.98px) {
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+      margin-inline: 0;
+      padding-inline: 0;
+      overflow: visible;
+    }
+    .tab {
+      justify-self: start;
+      padding-inline: 0;
+      text-align: left;
+    }
+    .tab::after {
+      left: 0;
+      right: 0;
+      bottom: 6px;
+    }
+  }
+  @media (min-width: 1024px) {
+    .panel__grid {
+      grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+      gap: var(--s-9);
+    }
+    .panel__photo {
+      display: block;
+      aspect-ratio: auto;
+      height: clamp(160px, 28svh, 300px);
+    }
+    .panel {
+      padding-top: var(--s-5);
+    }
+    .items {
+      grid-template-columns: 1fr 1fr;
+      column-gap: var(--s-6);
+    }
+    .item {
+      padding: var(--s-3) 0;
+      gap: var(--s-1);
+    }
+    .item__meta {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--s-3);
+    }
+    .item__meta .tags {
+      flex: none;
+      margin: 0;
+    }
+    .menu .head {
+      max-width: none;
+      grid-template-columns: auto 1fr;
+      align-items: end;
+      column-gap: var(--s-8);
+      margin-bottom: var(--s-5);
+    }
+    .menu .head .label {
+      grid-column: 1 / -1;
+    }
+    .menu .head p {
+      max-width: 30rem;
+      justify-self: end;
+      text-align: right;
+      font-size: var(--t-base);
+    }
+  }
+  /* Short laptop screens: tighter rows so a whole tab fits on one screen */
+  @media (min-width: 1024px) and (max-height: 820px) {
+    .panel {
+      padding-top: var(--s-3);
+    }
+    .item {
+      padding: var(--s-2) 0;
+      gap: 2px;
+    }
+    .panel__photo {
+      height: clamp(120px, 26svh, 300px);
+    }
+  }
+</style>

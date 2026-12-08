@@ -1,0 +1,60 @@
+---
+/**
+ * Parallax pause: a full-bleed photograph with one line and one action.
+ */
+import { features, tableHref, tableIsExternal } from '../data/site';
+import Photo from './Photo.astro';
+---
+
+<section class="pause parallax on-dark snap" aria-labelledby="pause-title" data-parallax>
+  <div class="parallax__media" aria-hidden="true">
+    <Photo name="dinnerTable" sizes="100vw" />
+  </div>
+  <div class="pause__shade" aria-hidden="true"></div>
+  <div class="wrap pause__inner">
+    <h2 id="pause-title" class="pause__title" data-reveal>Book a table for the evening</h2>
+    <p class="pause__text" data-reveal>From 6:30 PM, Tuesday to Saturday. Tables for two to eight; for bigger groups we set the long table.</p>
+    {features.tableRequest && (
+      <div data-reveal>
+        <a class="btn" href={tableHref} data-table-trigger {...(tableIsExternal ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
+          Request a table
+        </a>
+      </div>
+    )}
+  </div>
+</section>
+
+<style>
+  .pause {
+    display: grid;
+    align-items: center;
+    min-height: 100svh;
+    color: var(--cream);
+    background: var(--espresso);
+    isolation: isolate;
+  }
+  .parallax__media {
+    z-index: -2;
+  }
+  .pause__shade {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(to right, rgb(20 12 8 / 0.78), rgb(20 12 8 / 0.35) 70%, rgb(20 12 8 / 0.2));
+  }
+  .pause__inner {
+    display: grid;
+    gap: var(--s-5);
+    justify-items: start;
+    padding-block: var(--s-9);
+  }
+  .pause__title {
+    font-size: var(--t-2xl);
+    max-width: 14ch;
+  }
+  .pause__text {
+    font-size: var(--t-lg);
+    color: #efe4d8;
+    max-width: 28rem;
+  }
+</style>

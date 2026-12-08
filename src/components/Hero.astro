@@ -1,0 +1,199 @@
+---
+import { business, features, fullAddress, hours, menuHref, tableHref, tableIsExternal } from '../data/site';
+import Photo from './Photo.astro';
+
+const hoursData = JSON.stringify(hours.map(({ day, open, close }) => ({ day, open, close })));
+// No-JS fallback; scripts/hours.ts swaps in a live "Open now · until 10:00 PM".
+const fallback = `Open ${hours.filter((h) => h.open).length} days a week`;
+---
+
+<section class="hero on-dark snap" id="top" aria-labelledby="hero-title">
+  <div class="hero__media" aria-hidden="true">
+    <Photo name="heroRoom" eager sizes="100vw" />
+  </div>
+  <div class="hero__shade" aria-hidden="true"></div>
+
+  <div class="wrap hero__inner">
+    <div class="hero__copy" data-reveal-stagger>
+      <p class="hero__place">{business.name} · {fullAddress}</p>
+      <h1 id="hero-title" class="hero__title"><span>Café and</span> <span>bistro in the</span> <span>West Village</span></h1>
+      <p class="hero__lede">Espresso and pastries from 7:30 AM. Dinner and natural wine from 6:30 PM.</p>
+      <div class="hero__actions">
+        {features.tableRequest && (
+          <a class="btn" href={tableHref} data-table-trigger {...(tableIsExternal ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
+            Request a table
+          </a>
+        )}
+        <a class="btn btn--line" href={menuHref}>See the menu</a>
+      </div>
+      <p class="hours" data-hours-status data-hours={hoursData}>
+        <span class="hours__dot" aria-hidden="true"></span>
+        <span data-hours-text>{fallback}</span>
+      </p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import '../scripts/hours';
+</script>
+
+<style>
+  .hero {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    align-items: end;
+    min-height: 100vh;
+    min-height: 100svh;
+    overflow: hidden;
+    color: var(--cream);
+    background: var(--espresso);
+  }
+  .hero__media {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+  }
+  .hero__media :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    animation: kenburns 26s cubic-bezier(0.2, 0.6, 0.2, 1) forwards;
+    will-change: transform;
+  }
+  @keyframes kenburns {
+    from {
+      transform: scale(1.12);
+    }
+    to {
+      transform: scale(1);
+    }
+  }
+  .hero__shade {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      linear-gradient(to bottom, rgb(20 12 8 / 0.5), rgb(20 12 8 / 0.08) 28%, rgb(20 12 8 / 0.35) 55%, rgb(20 12 8 / 0.85)),
+      linear-gradient(to right, rgb(20 12 8 / 0.55), transparent 70%);
+  }
+  .hero__inner {
+    padding-top: calc(var(--header-h) + var(--s-6));
+    padding-bottom: clamp(var(--s-6), 6svh, var(--s-8));
+  }
+  .hero__copy {
+    display: grid;
+    gap: clamp(var(--s-3), 2.6svh, var(--s-5));
+    max-width: 46rem;
+  }
+  .hero__place {
+    font-size: var(--t-sm);
+    font-weight: 500;
+    color: #ead9c6;
+  }
+  /* Blur the photo under each line of the headline, ending where that line's letters end. */
+  .hero__title {
+    position: relative;
+  }
+  .hero__title > span {
+    position: relative;
+    display: block;
+    width: fit-content;
+    white-space: nowrap;
+  }
+  .hero__title > span::before {
+    content: '';
+    position: absolute;
+    /* lines overlap so the blur reads as one connected shape */
+    inset: -0.12em -1.1em -0.12em -0.6em;
+    z-index: -1;
+    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(18px);
+    /* long, eased fade at both ends of every line, so the steps between lines melt together */
+    --fade-x: linear-gradient(
+      to right,
+      transparent,
+      rgb(0 0 0 / 0.35) 0.25em,
+      rgb(0 0 0 / 0.8) 0.5em,
+      #000 0.7em,
+      #000 calc(100% - 1.5em),
+      rgb(0 0 0 / 0.8) calc(100% - 1.1em),
+      rgb(0 0 0 / 0.35) calc(100% - 0.55em),
+      transparent
+    );
+    -webkit-mask-image: var(--fade-x);
+    mask-image: var(--fade-x);
+    pointer-events: none;
+  }
+  /* soft fade above the first line and below the last one */
+  .hero__title > span:first-child::before {
+    -webkit-mask-image: var(--fade-x), linear-gradient(to bottom, transparent, #000 0.35em);
+    -webkit-mask-composite: source-in;
+    mask-image: var(--fade-x), linear-gradient(to bottom, transparent, #000 0.35em);
+    mask-composite: intersect;
+  }
+  .hero__title > span:last-child::before {
+    -webkit-mask-image: var(--fade-x), linear-gradient(to top, transparent, #000 0.35em);
+    -webkit-mask-composite: source-in;
+    mask-image: var(--fade-x), linear-gradient(to top, transparent, #000 0.35em);
+    mask-composite: intersect;
+  }
+  .hero__title {
+    text-shadow: 0 2px 28px rgb(20 12 8 / 0.55);
+    /* sized by width AND height, so the whole first screen (with both buttons) fits on short laptops */
+    font-size: min(var(--t-hero), 10svh);
+    line-height: 0.98;
+    letter-spacing: -0.03em;
+    font-weight: 340;
+  }
+  .hero__lede {
+    font-size: var(--t-lg);
+    color: #f0e6da;
+    max-width: 30rem;
+  }
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3);
+    padding-top: var(--s-2);
+  }
+  .hours {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    justify-self: start;
+    font-size: var(--t-sm);
+    font-weight: 500;
+    color: #f0e6da;
+  }
+  .hours__dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #a8968a;
+  }
+  .hours[data-open='true'] .hours__dot {
+    background: #8fbf73;
+    box-shadow: 0 0 0 4px rgb(143 191 115 / 0.22);
+  }
+
+  /* Hero entrance (once, on load) — stagger is handled by the shared reveal system. */
+  .hero__copy > :global(*) {
+    transition-delay: calc(60ms + var(--i, 0) * 70ms) !important;
+  }
+  /* Buttons and opening hours are there at once: no fade-in on the main actions */
+  .hero__copy > .hero__actions,
+  .hero__copy > .hours {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+    transition: none !important;
+  }
+
+  @media (max-width: 639px) {
+    .hero__actions .btn {
+      flex: 1 1 100%;
+    }
+  }
+</style>

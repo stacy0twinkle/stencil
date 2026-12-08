@@ -1,0 +1,37 @@
+---
+/**
+ * Responsive photograph. Builds a srcset from Unsplash's image CDN.
+ * To use client photos instead, swap this for Astro's <Image> with local files.
+ */
+import { photos, photoUrl, type PhotoKey } from '../data/photos';
+
+interface Props {
+  name: PhotoKey;
+  /** Height ÷ width, e.g. 1 for square, 1.25 for 4:5. Omit to keep the original shape. */
+  ratio?: number;
+  sizes?: string;
+  eager?: boolean;
+  class?: string;
+  [key: `data-${string}`]: unknown;
+}
+
+const { name, ratio, sizes = '100vw', eager = false, class: className, ...rest } = Astro.props;
+const p = photos[name];
+const widths = [480, 720, 960, 1280, 1600, 2000];
+const base = 1280;
+---
+
+<img
+  class={className}
+  src={photoUrl(p, base, ratio)}
+  srcset={widths.map((w) => `${photoUrl(p, w, ratio)} ${w}w`).join(', ')}
+  sizes={sizes}
+  width={base}
+  height={Math.round(base * (ratio ?? 0.667))}
+  alt={p.alt}
+  loading={eager ? 'eager' : 'lazy'}
+  fetchpriority={eager ? 'high' : 'auto'}
+  decoding="async"
+  data-photo
+  {...rest}
+/>

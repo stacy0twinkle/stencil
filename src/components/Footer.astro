@@ -1,0 +1,126 @@
+---
+import { business, fullAddress, nav, features, tableHref, tableIsExternal } from '../data/site';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="footer on-dark">
+  <div class="wrap">
+    <div class="footer__top">
+      <div class="footer__lead">
+        <p class="footer__name">{business.name}</p>
+        <p class="footer__line">{fullAddress}</p>
+      </div>
+      {features.tableRequest && (
+        <a class="btn" href={tableHref} data-table-trigger {...(tableIsExternal ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
+          Request a table
+        </a>
+      )}
+    </div>
+
+    <div class="footer__cols">
+      <nav aria-label="Footer">
+        <ul class="footer__list">
+          {nav.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
+        </ul>
+      </nav>
+      <ul class="footer__list">
+        <li><a href={business.phoneHref}>{business.phone}</a></li>
+        <li><a href={`mailto:${business.email}`}>{business.email}</a></li>
+        <li><a href={business.instagram.url} target="_blank" rel="noopener noreferrer">Instagram {business.instagram.handle}</a></li>
+        <li><a href={business.mapUrl} target="_blank" rel="noopener noreferrer">Google Maps</a></li>
+      </ul>
+    </div>
+
+    <div class="footer__legal">
+      <p>© {year} {business.name} · Demo site: a fictional café, sample reviews</p>
+      <p>Photos: <a href="https://unsplash.com/license" target="_blank" rel="noopener noreferrer">Unsplash</a></p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    background: var(--espresso);
+    color: #d9cbbf;
+    padding-block: var(--s-7) var(--s-5);
+    font-size: 0.9375rem;
+  }
+  .footer__top {
+    display: grid;
+    gap: var(--s-5);
+    justify-items: start;
+    padding-bottom: var(--s-6);
+    border-bottom: 1px solid rgb(246 241 234 / 0.14);
+  }
+  .footer__name {
+    font-family: var(--font-display);
+    font-size: var(--t-2xl);
+    line-height: 1.05;
+    color: var(--cream);
+  }
+  .footer__line {
+    margin-top: var(--s-2);
+  }
+  .footer__cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--s-5);
+    padding-block: var(--s-5);
+  }
+  .footer__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--s-1);
+    overflow-wrap: anywhere;
+  }
+  .footer__list a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: inherit;
+    text-decoration: none;
+    transition: color 200ms var(--ease-out);
+  }
+  .footer__list a:hover {
+    color: var(--cream);
+  }
+  .footer__legal {
+    display: grid;
+    gap: var(--s-2);
+    padding-top: var(--s-5);
+    border-top: 1px solid rgb(246 241 234 / 0.14);
+    font-size: var(--t-sm);
+    color: #b3a296;
+  }
+  .footer__legal a {
+    color: inherit;
+  }
+
+  @media (min-width: 1024px) {
+    .footer {
+      padding-block: var(--s-9) var(--s-6);
+    }
+    .footer__cols {
+      padding-block: var(--s-7);
+    }
+  }
+  @media (min-width: 768px) {
+    .footer__top {
+      grid-template-columns: 1fr auto;
+      align-items: end;
+    }
+    .footer__cols {
+      grid-template-columns: repeat(2, minmax(0, 20rem));
+    }
+    .footer__legal {
+      grid-template-columns: auto 1fr;
+      gap: var(--s-6);
+    }
+    .footer__legal p:last-child {
+      text-align: right;
+    }
+  }
+</style>

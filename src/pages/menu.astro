@@ -1,0 +1,21 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import MenuSection from '../components/MenuSection.astro';
+import BookingRequestForm from '../components/BookingRequestForm.astro';
+import Footer from '../components/Footer.astro';
+import { booking, business, features } from '../data/site';
+
+// Page 2 — menu and table requests.
+const showBookingForm = features.tableRequest && booking.mode === 'form';
+---
+
+<Base
+  title={`Menu and reservations · ${business.name}, ${business.address.neighborhood}`}
+  description={`Menu, prices and table requests for ${business.name}: coffee, bakery, all-day plates and evening wine.`}
+>
+  <Header slot="header" solid />
+  <MenuSection />
+  {showBookingForm && <BookingRequestForm />}
+  <Footer slot="footer" />
+</Base>

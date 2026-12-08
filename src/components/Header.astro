@@ -1,0 +1,286 @@
+---
+import { business, features, nav, pickup, tableHref, tableIsExternal } from '../data/site';
+import Bag from './icons/Bag.astro';
+
+interface Props {
+  /** Pages without a full-screen photo hero: header is solid and its buttons always show. */
+  solid?: boolean;
+}
+const { solid = false } = Astro.props;
+---
+
+<header class:list={['header', solid && 'is-solid is-scrolled is-past-hero']} data-header data-solid={solid ? '' : undefined}>
+  <div class="wrap header__bar">
+    <a class="brand" href="/" aria-label={`${business.name}, home`} data-brand>{business.name}</a>
+
+    <nav class="nav" id="site-nav" aria-label="Main" data-nav>
+      <ul class="nav__list">
+        {nav.map((item) => (
+          <li><a class="nav__link" href={item.href} aria-current={Astro.url.pathname.replace(/\/$/, '') === item.href ? 'page' : undefined}>{item.label}</a></li>
+        ))}
+      </ul>
+      <div class="nav__actions">
+        {features.orderPickup && (
+          <a class="btn btn--line" href={pickup.url} target="_blank" rel="noopener noreferrer" data-pickup>
+            <Bag />Order pickup
+          </a>
+        )}
+        {features.tableRequest && (
+          <a class="btn" href={tableHref} data-table-trigger {...(tableIsExternal ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
+            Request a table
+          </a>
+        )}
+      </div>
+    </nav>
+
+    <button class="toggle" type="button" aria-expanded="false" aria-controls="site-nav" data-nav-toggle>
+      <span class="visually-hidden" data-toggle-label>Open menu</span>
+      <span class="toggle__lines" aria-hidden="true"></span>
+    </button>
+  </div>
+</header>
+
+<script>
+  const header = document.querySelector<HTMLElement>('[data-header]')!;
+  const toggle = document.querySelector<HTMLButtonElement>('[data-nav-toggle]')!;
+  const nav = document.querySelector<HTMLElement>('[data-nav]')!;
+  const label = toggle.querySelector<HTMLElement>('[data-toggle-label]')!;
+
+  const setOpen = (open: boolean) => {
+    toggle.setAttribute('aria-expanded', String(open));
+    label.textContent = open ? 'Close menu' : 'Open menu';
+    header.classList.toggle('is-open', open);
+    document.documentElement.style.overflow = open ? 'hidden' : '';
+  };
+
+  toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
+  nav.addEventListener('click', (e) => {
+    if ((e.target as HTMLElement).closest('a')) setOpen(false);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && header.classList.contains('is-open')) {
+      setOpen(false);
+      toggle.focus();
+    }
+  });
+  // Logo: from any page go to the home page; on the home page glide back to the first screen.
+  document.querySelector<HTMLAnchorElement>('[data-brand]')!.addEventListener('click', (e) => {
+    if (location.pathname.replace(/\/$/, '') !== '') return;
+    e.preventDefault();
+    setOpen(false);
+    const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: smooth ? 'smooth' : 'auto' });
+    if (location.hash) history.replaceState(null, '', '/');
+  });
+  matchMedia('(min-width: 1024px)').addEventListener('change', (e) => e.matches && setOpen(false));
+
+  // Transparent over the hero; solid cream once scrolled past 40px.
+  // Header buttons appear only after the hero, so the first screen has a single "Request a table".
+  const hero = document.getElementById('top');
+  let ticking = false;
+  const solid = header.hasAttribute('data-solid');
+  const onScroll = () => {
+    ticking = false;
+    if (solid) return;
+    const y = window.scrollY;
+    header.classList.toggle('is-scrolled', y > 40);
+    const heroEnd = hero ? hero.offsetHeight - header.offsetHeight : 0;
+    header.classList.toggle('is-past-hero', y > heroEnd);
+  };
+  onScroll();
+  window.addEventListener('scroll', () => {
+    if (!ticking) {
+      ticking = true;
+      requestAnimationFrame(onScroll);
+    }
+  }, { passive: true });
+</script>
+
+<style>
+  .header {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 50;
+    color: var(--cream);
+    border-bottom: 1px solid transparent;
+    transition:
+      background-color 300ms var(--ease-out),
+      color 300ms var(--ease-out),
+      border-color 300ms var(--ease-out);
+  }
+  .header.is-scrolled,
+  .header.is-open {
+    background: rgb(246 241 234 / 0.82);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    backdrop-filter: blur(14px) saturate(140%);
+    border-bottom-color: var(--line);
+    color: var(--espresso);
+  }
+  /* backdrop-filter would make the header the containing block of the fixed menu panel,
+     clipping it to the header's height; drop it while the menu is open. */
+  .header.is-open {
+    background: var(--cream);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .header__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-5);
+    height: var(--header-h);
+  }
+  .brand {
+    position: relative;
+    z-index: 2;
+    font-family: var(--font-display);
+    font-size: 1.375rem;
+    letter-spacing: -0.01em;
+    text-decoration: none;
+  }
+
+  /* Phone / tablet: full-screen menu */
+  .nav {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--s-6);
+    padding: calc(var(--header-h) + var(--s-6)) var(--gutter) var(--s-6);
+    background: var(--cream);
+    color: var(--espresso);
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 240ms var(--ease-out),
+      visibility 0s linear 240ms;
+  }
+  .header.is-open .nav {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 240ms var(--ease-out);
+  }
+  .nav__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .nav__link {
+    display: flex;
+    align-items: center;
+    min-height: 64px;
+    border-bottom: 1px solid var(--line);
+    font-family: var(--font-display);
+    font-size: var(--t-xl);
+    text-decoration: none;
+  }
+  .nav__actions {
+    display: grid;
+    gap: var(--s-3);
+  }
+
+  .toggle {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    margin-right: -12px;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+  .toggle__lines,
+  .toggle__lines::before {
+    display: block;
+    width: 22px;
+    height: 1.5px;
+    background: currentColor;
+    transition: transform 240ms var(--ease-out);
+  }
+  .toggle__lines {
+    transform: translateY(-4px);
+  }
+  .toggle__lines::before {
+    content: '';
+    transform: translateY(8px);
+  }
+  .header.is-open .toggle__lines {
+    transform: rotate(45deg);
+  }
+  .header.is-open .toggle__lines::before {
+    transform: rotate(-90deg);
+  }
+
+  @media (min-width: 1024px) {
+    .toggle {
+      display: none;
+    }
+    .nav {
+      position: static;
+      flex-direction: row;
+      align-items: center;
+      gap: var(--s-7);
+      padding: 0;
+      background: none;
+      color: inherit;
+      opacity: 1;
+      visibility: visible;
+      transition: none;
+    }
+    .nav__list {
+      display: flex;
+      gap: var(--s-6);
+    }
+    .nav__link {
+      min-height: 44px;
+      border: 0;
+      font-family: var(--font-body);
+      font-size: 0.9375rem;
+      font-weight: 500;
+      background: linear-gradient(currentColor, currentColor) left calc(50% + 0.8em) / 0 1px no-repeat;
+      transition: background-size 260ms var(--ease-out);
+    }
+    .nav__link:hover,
+    .nav__link[aria-current='page'] {
+      background-size: 100% 1px;
+    }
+    .nav__actions {
+      display: flex;
+      gap: var(--s-2);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-6px);
+      transition:
+        opacity 260ms var(--ease-out),
+        transform 260ms var(--ease-out),
+        visibility 0s linear 260ms;
+    }
+    .header.is-past-hero .nav__actions {
+      opacity: 1;
+      visibility: visible;
+      transform: none;
+      transition:
+        opacity 260ms var(--ease-out),
+        transform 260ms var(--ease-out);
+    }
+    .nav__actions .btn {
+      min-height: 44px;
+      padding-inline: var(--s-4);
+    }
+    /* Over the hero photo: light buttons */
+    .header:not(.is-scrolled) .nav__actions .btn {
+      --bg: var(--cream);
+      --fg: var(--espresso);
+      --bd: var(--cream);
+    }
+    .header:not(.is-scrolled) .nav__actions .btn--line {
+      --bg: transparent;
+      --fg: var(--cream);
+      --bd: rgb(246 241 234 / 0.5);
+    }
+  }
+</style>

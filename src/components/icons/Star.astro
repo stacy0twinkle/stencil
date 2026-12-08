@@ -1,0 +1,11 @@
+---
+interface Props {
+  filled?: boolean;
+  size?: string;
+}
+const { filled = true, size = '1rem' } = Astro.props;
+---
+
+<svg viewBox="0 0 20 20" width={size} height={size} aria-hidden="true" fill={filled ? 'currentColor' : 'none'} stroke="currentColor" stroke-width="1.2">
+  <path d="M10 1.8l2.47 5.2 5.7.68-4.2 3.9 1.1 5.63L10 14.4l-5.07 2.8 1.1-5.62-4.2-3.9 5.7-.68z" stroke-linejoin="round" />
+</svg>

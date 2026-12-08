@@ -1,0 +1,21 @@
+{
+  "name": "stencil-bistro-booking",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Voronina Studio template — editorial café & bistro site with drink recommender, structured menu, table request and reviews.",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@fontsource-variable/fraunces": "^5.2.0",
+    "@fontsource-variable/instrument-sans": "^5.2.0",
+    "astro": "^7.4.14"
+  }
+}

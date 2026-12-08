@@ -1,0 +1,580 @@
+---
+import { booking, business } from '../data/site';
+import { formatTime } from '../data/time';
+import Photo from './Photo.astro';
+
+/**
+ * Table reservation REQUEST (not an instant booking).
+ * - booking.endpoint set   → POSTs JSON to it (n8n / Make / Formspree / own API), then shows confirmation.
+ * - booking.endpoint empty → demo mode: shows confirmation locally, nothing is sent.
+ * Rendered only when booking.mode === 'form' (see index.astro).
+ */
+const sizes = Array.from({ length: booking.maxPartySize }, (_, i) => i + 1);
+---
+
+<section class="section booking ground-stone snap fit" id="reserve" aria-labelledby="booking-title">
+  <div class="wrap booking__grid">
+    <div class="booking__aside">
+      <div class="head">
+        <p class="label" data-reveal><b>02</b> Reservations</p>
+        <h2 id="booking-title" data-reveal>Request a table</h2>
+        <p>Send a request and we confirm by phone or email, usually within two hours of opening time. Walk-ins are welcome at the counter.</p>
+        <p class="booking__note">{booking.largeGroupNote} <a class="link" href={business.phoneHref}>{business.phone}</a></p>
+      </div>
+      <div class="frame booking__photo" data-reveal>
+        <Photo name="whiteTables" ratio={0.8} sizes="(min-width: 1024px) 40vw, 100vw" />
+      </div>
+    </div>
+
+    <div class="booking__card">
+      <form
+        class="form"
+        data-booking
+        data-endpoint={booking.endpoint}
+        data-max-days={booking.maxDaysAhead}
+        data-min-hours={booking.minHoursAhead}
+        novalidate
+      >
+        <div class="form__row form__row--3">
+          <div class="field">
+            <label for="b-date">Date</label>
+            <input id="b-date" name="date" type="date" required aria-describedby="b-date-hint" data-hint="b-date-hint" />
+            <p class="field__hint" id="b-date-hint">At least {booking.minHoursAhead} hours ahead. Sooner? Call us.</p>
+            <p class="field__error" id="b-date-err" hidden>Choose a date at least {booking.minHoursAhead} hours from now.</p>
+          </div>
+
+          <div class="field">
+            <label for="b-time">Time</label>
+            <select id="b-time" name="time" class="select" required>
+              <option value="" selected disabled>Choose a time</option>
+              {booking.timeSlots.map((t) => <option value={t}>{formatTime(t)}</option>)}
+            </select>
+            <p class="field__hint" data-slots-note hidden>Times less than {booking.minHoursAhead} hours away are unavailable.</p>
+            <p class="field__error" id="b-time-err" hidden>Choose a time.</p>
+          </div>
+
+          <div class="field">
+            <span class="field__label" id="b-size-label">Party size</span>
+            <div class="stepper" role="group" aria-labelledby="b-size-label">
+              <button type="button" class="stepper__btn" data-step="-1" aria-label="Fewer guests">−</button>
+              <select id="b-size" name="partySize" aria-labelledby="b-size-label" class="stepper__value">
+                {sizes.map((n) => <option value={n} selected={n === 2}>{n} {n === 1 ? 'guest' : 'guests'}</option>)}
+              </select>
+              <button type="button" class="stepper__btn" data-step="1" aria-label="More guests">+</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="form__row form__row--2">
+          <div class="field">
+            <label for="b-name">Name</label>
+            <input id="b-name" name="name" type="text" autocomplete="name" required />
+            <p class="field__error" hidden>Tell us who the table is for.</p>
+          </div>
+          <div class="field">
+            <label for="b-contact">Phone or email</label>
+            <input id="b-contact" name="contact" type="text" autocomplete="email" inputmode="email" required />
+            <p class="field__error" hidden>Add a phone number or email so we can confirm.</p>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="b-notes">Special notes <span class="field__opt">optional</span></label>
+          <textarea id="b-notes" name="notes" autocomplete="off" rows="3" maxlength="500" placeholder="Birthday, high chair, allergies, terrace if possible…"></textarea>
+        </div>
+
+        <!-- Honeypot: humans never see or fill this. -->
+        <div class="visually-hidden" aria-hidden="true">
+          <label for="b-company">Company</label>
+          <input id="b-company" name="company" type="text" tabindex="-1" autocomplete="off" />
+        </div>
+
+        <div class="form__submit">
+          <button class="btn btn--accent" type="submit" data-submit>Send request</button>
+          <p class="form__fine">This is a request, not a confirmed booking.</p>
+        </div>
+        <p class="form__status" role="alert" data-status hidden></p>
+      </form>
+
+      <div class="confirm" data-confirm hidden tabindex="-1">
+        <p class="label">Request received</p>
+        <h3 class="confirm__title">Thank you, <span data-c-name></span>.</h3>
+        <p class="confirm__text">
+          We have your request and will confirm by <span data-c-contact></span> shortly. Nothing is booked until we reply.
+        </p>
+        <dl class="confirm__list">
+          <div><dt>Date</dt><dd data-c-date></dd></div>
+          <div><dt>Time</dt><dd data-c-time></dd></div>
+          <div><dt>Guests</dt><dd data-c-size></dd></div>
+          <div data-c-notes-row><dt>Notes</dt><dd data-c-notes></dd></div>
+        </dl>
+        <button type="button" class="btn btn--ghost btn--sm" data-again>Make another request</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { formatTime } from '../data/time';
+  const form = document.querySelector<HTMLFormElement>('[data-booking]');
+  const confirm = document.querySelector<HTMLElement>('[data-confirm]');
+
+  if (form && confirm) {
+    const endpoint = form.dataset.endpoint?.trim() ?? '';
+    const dateInput = form.querySelector<HTMLInputElement>('#b-date')!;
+    const size = form.querySelector<HTMLSelectElement>('#b-size')!;
+    const status = form.querySelector<HTMLElement>('[data-status]')!;
+    const submit = form.querySelector<HTMLButtonElement>('[data-submit]')!;
+
+    // Date bounds: (now + minHours) → +maxDays, local time.
+    const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const minHours = Number(form.dataset.minHours || 24);
+    const cutoff = () => new Date(Date.now() + minHours * 3_600_000);
+    const setBounds = () => {
+      const max = new Date();
+      max.setDate(max.getDate() + Number(form.dataset.maxDays || 60));
+      dateInput.min = iso(cutoff());
+      dateInput.max = iso(max);
+    };
+    setBounds();
+
+    // Times: disable any option that falls inside the notice window.
+    const timeSelect = form.querySelector<HTMLSelectElement>('#b-time')!;
+    const slots = Array.from(timeSelect.options).filter((o) => o.value);
+    const slotsNote = form.querySelector<HTMLElement>('[data-slots-note]')!;
+    const updateSlots = () => {
+      setBounds();
+      const limit = cutoff();
+      let anyBlocked = false;
+      for (const s of slots) {
+        const blocked = !!dateInput.value && new Date(`${dateInput.value}T${s.value}`) < limit;
+        s.disabled = blocked;
+        if (blocked) {
+          anyBlocked = true;
+          if (s.selected) timeSelect.value = '';
+        }
+      }
+      slotsNote.hidden = !anyBlocked;
+    };
+    dateInput.addEventListener('change', updateSlots);
+    dateInput.addEventListener('input', updateSlots);
+
+    // Party size stepper.
+    form.querySelectorAll<HTMLButtonElement>('[data-step]').forEach((btn) =>
+      btn.addEventListener('click', () => {
+        const next = size.selectedIndex + Number(btn.dataset.step);
+        if (next >= 0 && next < size.options.length) size.selectedIndex = next;
+      }),
+    );
+
+    // Validation — show messages only after a submit attempt or on blur.
+    const fieldError = (el: HTMLElement) =>
+      el.closest('.field')?.querySelector<HTMLElement>('.field__error') ?? null;
+
+    const validate = (el: HTMLInputElement | HTMLTextAreaElement) => {
+      let ok = el.checkValidity();
+      if (ok && el.name === 'contact') {
+        const v = el.value.trim();
+        ok = /^\S+@\S+\.\S+$/.test(v) || v.replace(/[^\d]/g, '').length >= 7;
+      }
+      if (ok && el.name === 'name') ok = el.value.trim().length > 0;
+      const err = fieldError(el);
+      if (err) err.hidden = ok;
+      el.setAttribute('aria-invalid', String(!ok));
+      if (err) {
+        err.id ||= `${el.id || el.name}-err`;
+        const ids = [el.dataset.hint, ok ? '' : err.id].filter(Boolean).join(' ');
+        if (ids) el.setAttribute('aria-describedby', ids);
+        else el.removeAttribute('aria-describedby');
+      }
+      return ok;
+    };
+
+    const textFields = Array.from(form.querySelectorAll<HTMLInputElement>('#b-date, #b-name, #b-contact'));
+    textFields.forEach((el) =>
+      el.addEventListener('blur', () => {
+        if (el.value) validate(el);
+      }),
+    );
+
+    const timeError = form.querySelector<HTMLElement>('#b-time-err')!;
+    form.addEventListener('change', (e) => {
+      if ((e.target as HTMLElement) === timeSelect) {
+        timeError.hidden = true;
+        timeSelect.removeAttribute('aria-invalid');
+      }
+    });
+
+    const fmtDate = (v: string) =>
+      new Intl.DateTimeFormat('en-US', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(`${v}T12:00`));
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      status.hidden = true;
+
+      updateSlots(); // the page may have been open a while
+      const results = textFields.map(validate);
+      const timeOk = !!timeSelect.value && !timeSelect.selectedOptions[0]?.disabled;
+      timeSelect.setAttribute('aria-invalid', String(!timeOk));
+      timeError.hidden = timeOk;
+      if (results.includes(false) || !timeOk) {
+        const firstBad = textFields.find((_, i) => !results[i]) ?? timeSelect;
+        firstBad?.focus();
+        return;
+      }
+
+      const fd = new FormData(form);
+      if (fd.get('company')) return; // bot
+      const payload = {
+        type: 'table-request',
+        date: String(fd.get('date')),
+        time: String(fd.get('time')),
+        partySize: Number(fd.get('partySize')),
+        name: String(fd.get('name')).trim(),
+        contact: String(fd.get('contact')).trim(),
+        notes: String(fd.get('notes') ?? '').trim(),
+        submittedAt: new Date().toISOString(),
+        page: location.href,
+      };
+
+      if (endpoint) {
+        submit.disabled = true;
+        submit.textContent = 'Sending…';
+        try {
+          const res = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          });
+          if (!res.ok) throw new Error(String(res.status));
+        } catch {
+          status.textContent = 'Sorry, the request did not go through. Please try again or call us.';
+          status.hidden = false;
+          submit.disabled = false;
+          submit.textContent = 'Send request';
+          return;
+        }
+      } else {
+        console.info('[booking] Demo mode — no endpoint set in src/data/site.ts. Payload:', payload);
+      }
+
+      const set = (sel: string, v: string) => (confirm.querySelector(sel)!.textContent = v);
+      set('[data-c-name]', payload.name.split(' ')[0]);
+      set('[data-c-contact]', payload.contact.includes('@') ? 'email' : 'phone');
+      set('[data-c-date]', fmtDate(payload.date));
+      set('[data-c-time]', formatTime(String(payload.time)));
+      set('[data-c-size]', `${payload.partySize} ${payload.partySize === 1 ? 'guest' : 'guests'}`);
+      set('[data-c-notes]', payload.notes);
+      confirm.querySelector<HTMLElement>('[data-c-notes-row]')!.hidden = !payload.notes;
+
+      form.hidden = true;
+      confirm.hidden = false;
+      confirm.focus();
+      submit.disabled = false;
+      submit.textContent = 'Send request';
+    });
+
+    confirm.querySelector('[data-again]')?.addEventListener('click', () => {
+      form.reset();
+      form.querySelectorAll('[aria-invalid]').forEach((el) => el.removeAttribute('aria-invalid'));
+      confirm.hidden = true;
+      form.hidden = false;
+      updateSlots();
+      dateInput.focus();
+    });
+  }
+
+  // "Request a Table" triggers: smooth-scroll then focus the first field.
+  const focusDate = () => window.setTimeout(() => document.getElementById('b-date')?.focus({ preventScroll: true }), 450);
+  document.querySelectorAll<HTMLAnchorElement>('a[data-table-trigger]').forEach((a) =>
+    a.addEventListener('click', (e) => {
+      const url = new URL(a.href, location.href);
+      const target = document.getElementById('reserve');
+      if (!target || url.pathname !== location.pathname || url.hash !== '#reserve') return;
+      e.preventDefault();
+      target.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      history.replaceState(null, '', '#reserve');
+      focusDate();
+    }),
+  );
+  // Arriving from the home page's "Request a table": put the cursor in the date field.
+  if (location.hash === '#reserve') focusDate();
+</script>
+
+<style>
+  .booking__grid {
+    display: grid;
+    gap: 0;
+  }
+  .booking__note {
+    font-size: var(--t-base) !important;
+  }
+  .booking__note a {
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .booking__photo {
+    display: none;
+  }
+  .booking__card {
+    padding: clamp(1.25rem, 0.8rem + 2vw, 2.5rem);
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+
+  .form {
+    display: grid;
+    gap: var(--s-5);
+  }
+  .form[hidden] {
+    display: none;
+  }
+  .form__row {
+    display: grid;
+    gap: var(--s-5);
+    align-items: start;
+  }
+  .field {
+    display: grid;
+    align-content: start;
+    gap: var(--s-2);
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .field > label,
+  .field__label {
+    padding: 0;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+  .field__opt {
+    font-weight: 400;
+    color: var(--ink-mute);
+  }
+  input[type='text'],
+  input[type='date'],
+  textarea,
+  .select,
+  .stepper {
+    width: 100%;
+    height: 48px;
+    padding: 0 var(--s-4);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    background: var(--cream);
+    font-size: 1rem; /* ≥16px prevents iOS zoom */
+    transition: border-color 160ms var(--ease-out), box-shadow 160ms var(--ease-out);
+  }
+  textarea {
+    height: auto;
+    min-height: 112px;
+    padding: var(--s-3) var(--s-4);
+    resize: vertical;
+  }
+  .select {
+    appearance: none;
+    padding-right: 36px;
+    color: var(--ink);
+    cursor: pointer;
+    background: var(--cream)
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%232B1A12' stroke-width='1.6'%3E%3Cpath d='M5 8l5 5 5-5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+      no-repeat right var(--s-3) center / 18px;
+  }
+  .select:invalid {
+    color: var(--ink-mute);
+  }
+  input:focus-visible,
+  .select:focus-visible,
+  textarea:focus-visible,
+  .stepper:focus-within {
+    outline: none;
+    border-color: var(--espresso);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--terracotta) 28%, transparent);
+  }
+  [aria-invalid='true'] {
+    border-color: #a3402a;
+  }
+  .field__hint {
+    font-size: 0.8125rem;
+    color: var(--ink-mute);
+  }
+  .field__hint[hidden] {
+    display: none;
+  }
+  .field__error {
+    font-size: 0.8125rem;
+    color: #a3402a;
+  }
+
+  .stepper {
+    display: flex;
+    align-items: center;
+    padding: 4px;
+  }
+  .stepper__btn {
+    flex: none;
+    width: 38px;
+    height: 38px;
+    border: 0;
+    border-radius: calc(var(--radius) - 2px);
+    background: var(--stone);
+    font-size: 1.25rem;
+    line-height: 1;
+    cursor: pointer;
+    transition: background-color 160ms var(--ease-out), transform 120ms var(--ease-out);
+  }
+  .stepper__btn:active {
+    transform: scale(0.94);
+  }
+  .stepper__btn:hover {
+    background: var(--line-strong);
+  }
+  .stepper__value {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    background: none;
+    text-align: center;
+    text-align-last: center;
+    font-weight: 600;
+    appearance: none;
+    cursor: pointer;
+  }
+  .stepper__value:focus {
+    outline: none;
+  }
+
+  .form__submit {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.25rem;
+    padding-top: 0.25rem;
+  }
+  .form__fine {
+    font-size: 0.8125rem;
+    color: var(--ink-mute);
+  }
+  .form__status {
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius);
+    background: #f3e1da;
+    color: #7c2f1e;
+    font-size: 0.9375rem;
+  }
+
+  .confirm {
+    display: grid;
+    gap: 1rem;
+    justify-items: start;
+    animation: settle 480ms var(--ease-out);
+  }
+  .confirm[hidden] {
+    display: none;
+  }
+  .confirm:focus {
+    outline: none;
+  }
+  @keyframes settle {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+  .confirm__title {
+    font-size: var(--t-2xl);
+  }
+  .confirm__text {
+    color: var(--ink-soft);
+    max-width: 32rem;
+  }
+  .confirm__list {
+    width: 100%;
+    margin: 0.5rem 0;
+    display: grid;
+    border-top: 1px solid var(--line);
+  }
+  .confirm__list div {
+    display: grid;
+    grid-template-columns: 6rem 1fr;
+    gap: 1rem;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .confirm__list div[hidden] {
+    display: none;
+  }
+  .confirm__list dt {
+    font-size: 0.875rem;
+    color: var(--ink-mute);
+  }
+  .confirm__list dd {
+    margin: 0;
+    font-weight: 500;
+  }
+
+  @media (min-width: 40rem) {
+    .form__row--2 {
+      grid-template-columns: 1fr 1fr;
+    }
+    .form__row--3 {
+      grid-template-columns: 1.15fr 1fr 1fr;
+    }
+  }
+  @media (min-width: 1024px) {
+    .booking__grid {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: var(--s-9);
+      align-items: start;
+    }
+    .booking__photo {
+      display: block;
+      aspect-ratio: auto;
+      height: clamp(160px, 30svh, 320px);
+    }
+    .booking__card {
+      padding: var(--s-6);
+    }
+    .form {
+      gap: var(--s-4);
+    }
+    textarea {
+      min-height: 72px;
+    }
+  }
+  /* Short laptop screens: denser form so the whole request fits on one screen */
+  @media (min-width: 1024px) and (max-height: 820px) {
+    .booking__photo {
+      height: clamp(120px, 24svh, 220px);
+    }
+    .booking__card {
+      padding: var(--s-5);
+    }
+    .form {
+      gap: var(--s-3);
+    }
+    .form__row {
+      gap: var(--s-4);
+    }
+    .field {
+      gap: 6px;
+    }
+    input[type='text'],
+    input[type='date'],
+    .select,
+    .stepper {
+      height: 44px;
+    }
+    .stepper__btn {
+      width: 34px;
+      height: 34px;
+    }
+    textarea {
+      height: 48px;
+      min-height: 48px;
+    }
+  }
+</style>

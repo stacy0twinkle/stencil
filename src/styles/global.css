@@ -1,0 +1,490 @@
+/* ==========================================================================
+   Stencil · Bistro Booking — design system
+   One palette, one type pairing, one radius (square — it is a place), one button pair.
+   Spacing scale: 4 8 12 16 24 32 48 64 96 128.
+   ========================================================================== */
+
+:root {
+  /* Palette */
+  --cream: #f6f1ea;
+  --espresso: #2b1a12;
+  --terracotta: #b87333;
+  --stone: #e7dfd5;
+
+  --paper: #fbf8f3; /* raised surfaces */
+  --ink: var(--espresso); /* 15.9:1 on cream */
+  --ink-soft: #4a362b; /* body secondary, 10.4:1 */
+  --ink-mute: #6e5a4e; /* labels, dates, meta, 5.6:1 */
+  --accent-ink: #8f531d; /* terracotta for small text, 5.2:1 */
+  --line: rgb(43 26 18 / 0.14);
+  --line-strong: rgb(43 26 18 / 0.28);
+
+  /* Type */
+  --font-display: 'Fraunces Variable', 'Iowan Old Style', Georgia, serif;
+  --font-body: 'Instrument Sans Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --t-sm: 0.875rem; /* 14 — meta */
+  --t-base: 1.0625rem; /* 17 — body */
+  --t-lg: clamp(1.125rem, 1.05rem + 0.3vw, 1.3125rem);
+  --t-xl: clamp(1.375rem, 1.2rem + 0.7vw, 1.75rem);
+  --t-2xl: clamp(2rem, 1.5rem + 2.2vw, 3.25rem);
+  --t-hero: clamp(2.75rem, 1.6rem + 5.2vw, 6.25rem);
+
+  /* Space */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  --s-8: 64px;
+  --s-9: 96px;
+  --s-10: 128px;
+
+  --gutter: clamp(20px, 4vw, 48px);
+  --max: 1240px;
+  --section-pad: clamp(var(--s-8), 9vw, var(--s-10));
+  --radius: 2px;
+  --header-h: 72px;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  overflow-x: clip;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+  scroll-padding-top: var(--header-h);
+}
+
+body {
+  margin: 0;
+  background: var(--cream);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: var(--t-base);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+svg {
+  display: block;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 380;
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+a {
+  color: inherit;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--terracotta);
+  outline-offset: 3px;
+}
+
+::selection {
+  background: var(--terracotta);
+  color: var(--espresso);
+}
+
+/* ---------- Layout ---------- */
+
+.wrap {
+  width: 100%;
+  max-width: calc(var(--max) + var(--gutter) * 2);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.section {
+  padding-block: var(--section-pad);
+}
+
+.screen {
+  min-height: 100svh;
+}
+
+.ground-stone {
+  background: var(--stone);
+}
+
+.ground-ink {
+  background: var(--espresso);
+  color: var(--cream);
+}
+
+/* ---------- One screen per section (desktop) ----------
+   Every section is exactly one viewport tall and the page settles on each one.
+   Phones keep natural heights: a menu or a form cannot fit 390×844 without cramming. */
+@media (min-width: 1024px) {
+  html {
+    scroll-snap-type: y proximity;
+    scroll-padding-top: 0;
+  }
+  .snap {
+    min-height: 100vh;
+    min-height: 100svh;
+    scroll-snap-align: start;
+  }
+  .fit {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-block: calc(var(--header-h) + var(--s-5)) var(--s-6);
+  }
+  .fit .head {
+    margin-bottom: var(--s-6);
+  }
+}
+/* Short laptop screens (e.g. 1366×650 browser windows): tighter frame so each section still fits */
+@media (min-width: 1024px) and (max-height: 820px) {
+  .fit {
+    padding-block: calc(var(--header-h) + var(--s-3)) var(--s-4);
+  }
+  .fit .head {
+    margin-bottom: var(--s-5);
+  }
+}
+
+/* Section index label: "01 — Visit". Sentence case, no tracked capitals. */
+.label {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--s-3);
+  font-size: var(--t-sm);
+  font-weight: 500;
+  color: var(--accent-ink);
+}
+
+.label b {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.ground-ink .label {
+  color: #dba06c;
+}
+
+.head {
+  display: grid;
+  gap: var(--s-4);
+  max-width: 40rem;
+  margin-bottom: var(--s-7);
+}
+
+.head h2 {
+  font-size: var(--t-2xl);
+}
+
+.head p {
+  font-size: var(--t-lg);
+  color: var(--ink-soft);
+  max-width: 34rem;
+}
+
+.ground-ink .head p {
+  color: #dccfc3;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* One colour grade across every photograph so stand-ins from different shoots read as one place:
+   slightly warmer, a touch less saturated, gentle contrast. */
+img[data-photo] {
+  filter: sepia(0.08) saturate(0.88) contrast(1.04) brightness(0.98);
+}
+
+/* Photo frame: zooms 1.03 on hover, never captioned. */
+.frame {
+  position: relative;
+  overflow: hidden;
+  background: var(--stone);
+  border-radius: var(--radius);
+}
+
+.frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 900ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .frame:hover img {
+    transform: scale(1.03);
+  }
+}
+
+/* ---------- Buttons (one pair) ---------- */
+
+.btn {
+  --bg: var(--espresso);
+  --fg: var(--cream);
+  --bd: var(--espresso);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  min-height: 48px;
+  padding: var(--s-3) var(--s-5);
+  border: 1px solid var(--bd);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--fg);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 200ms var(--ease-out),
+    color 200ms var(--ease-out),
+    border-color 200ms var(--ease-out),
+    transform 140ms var(--ease-out);
+}
+
+.btn:active {
+  transform: scale(0.97);
+}
+
+.btn--line {
+  --bg: transparent;
+  --fg: var(--espresso);
+  --bd: var(--line-strong);
+}
+
+/* Variants for dark/photo grounds */
+.on-dark .btn {
+  --bg: var(--cream);
+  --fg: var(--espresso);
+  --bd: var(--cream);
+}
+
+.on-dark .btn--line {
+  --bg: transparent;
+  --fg: var(--cream);
+  --bd: rgb(246 241 234 / 0.5);
+}
+
+.btn svg {
+  width: 1em;
+  height: 1em;
+  flex: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover {
+    --bg: var(--terracotta);
+    --bd: var(--terracotta);
+    --fg: var(--espresso);
+  }
+  .btn--line:hover {
+    --bg: var(--espresso);
+    --bd: var(--espresso);
+    --fg: var(--cream);
+  }
+  .on-dark .btn--line:hover {
+    --bg: var(--cream);
+    --bd: var(--cream);
+    --fg: var(--espresso);
+  }
+}
+
+/* Text link with drawn underline */
+.link {
+  text-decoration: none;
+  background: linear-gradient(currentColor, currentColor) left bottom / 100% 1px no-repeat;
+  padding-bottom: 2px;
+  transition: background-size 260ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .link:hover {
+    background-size: 0 1px;
+    background-position: right bottom;
+  }
+}
+
+/* ---------- Cinematic reveal (headings + large photos only) ---------- */
+
+.js [data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 24px, 0);
+  filter: blur(8px);
+  transition:
+    opacity 900ms var(--ease-expo),
+    transform 1100ms var(--ease-expo),
+    filter 1000ms var(--ease-expo);
+  transition-delay: calc(var(--i, 0) * 90ms);
+}
+
+.js [data-reveal].is-visible {
+  opacity: 1;
+  transform: none;
+  filter: none; /* 'none', not blur(0): a leftover filter would block backdrop blur inside */
+}
+
+@media (max-width: 640px) {
+  .js [data-reveal] {
+    transform: translate3d(0, 16px, 0);
+    filter: none;
+  }
+}
+
+/* Parallax pause layer (driven by scripts/cinema.ts) */
+.parallax {
+  position: relative;
+  overflow: hidden;
+}
+
+.parallax__media {
+  position: absolute;
+  inset: -12% 0;
+  will-change: transform;
+}
+
+.parallax__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Swipe row: below 1024px long lists of photos/cards become one horizontal row
+   (the next card peeks in at the edge) instead of a tall stack. Desktop keeps the grid. */
+@media (max-width: 1023.98px) {
+  .swipe {
+    display: flex;
+    gap: var(--s-3);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    margin-inline: calc(var(--gutter) * -1);
+    padding-inline: var(--gutter);
+    scroll-padding-inline: var(--gutter);
+    scrollbar-width: none;
+  }
+  .swipe::-webkit-scrollbar {
+    display: none;
+  }
+  .swipe > * {
+    flex: 0 0 var(--swipe-w, 82%);
+    min-width: 0;
+    scroll-snap-align: start;
+  }
+}
+@media (min-width: 640px) and (max-width: 1023.98px) {
+  .swipe > * {
+    flex-basis: var(--swipe-w-md, 46%);
+  }
+}
+/* Arrows for swipe rows: mouse users only, below 1024px (touch screens just swipe) */
+.swipe-nav {
+  display: none;
+}
+@media (max-width: 1023.98px) and (hover: hover) and (pointer: fine) {
+  .swipe-nav:not([hidden]) {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--s-2);
+    margin-top: var(--s-4);
+  }
+}
+.swipe-nav__btn {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--line-strong, var(--line));
+  border-radius: 50%;
+  background: transparent;
+  color: var(--espresso);
+  cursor: pointer;
+  transition: background-color 200ms var(--ease-out), color 200ms var(--ease-out), opacity 200ms var(--ease-out);
+}
+.swipe-nav__btn svg {
+  width: 18px;
+  height: 18px;
+}
+.swipe-nav__btn:hover:not(:disabled) {
+  background: var(--espresso);
+  color: var(--cream);
+}
+.swipe-nav__btn:active:not(:disabled) {
+  transform: scale(0.96);
+}
+.swipe-nav__btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .js [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+  }
+  .parallax__media {
+    transform: none !important;
+  }
+}
+
+/* No double-tap zoom delay on tappable things. */
+a, button, input, select, textarea, label, summary { touch-action: manipulation; }

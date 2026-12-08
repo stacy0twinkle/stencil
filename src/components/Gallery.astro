@@ -1,0 +1,71 @@
+---
+import Photo from './Photo.astro';
+import { business } from '../data/site';
+import type { PhotoKey } from '../data/photos';
+
+const shots: PhotoKey[] = ['barCorner', 'latteCroissants', 'plantsRoom', 'latteFour', 'lampsRoom', 'cornerTable'];
+---
+
+<section class="section gallery snap fit" aria-labelledby="gallery-title">
+  <div class="wrap">
+    <div class="gallery__head">
+      <div class="head">
+        <p class="label" data-reveal><b>03</b> Inside</p>
+        <h2 id="gallery-title" data-reveal>Inside Maison Ardoise</h2>
+      </div>
+      <a class="link gallery__ig" href={business.instagram.url} target="_blank" rel="noopener noreferrer">More photos on Instagram</a>
+    </div>
+    <ul class="grid swipe">
+      {shots.map((name) => (
+        <li class="frame">
+          <Photo name={name} ratio={1} sizes="(min-width: 1024px) 33vw, 50vw" />
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .gallery__head {
+    display: grid;
+    gap: var(--s-4);
+    align-items: end;
+    margin-bottom: var(--s-6);
+  }
+  .gallery__head .head {
+    margin-bottom: 0;
+  }
+  .gallery__ig {
+    justify-self: start;
+    font-weight: 500;
+  }
+  .grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    --swipe-w: 64%;
+    --swipe-w-md: 38%;
+  }
+  .grid .frame {
+    aspect-ratio: 1;
+  }
+  @media (min-width: 768px) {
+    .gallery__head {
+      grid-template-columns: 1fr auto;
+    }
+  }
+  @media (min-width: 1024px) {
+    .gallery__head {
+      margin-bottom: var(--s-6);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(2, clamp(150px, 28svh, 300px));
+      gap: var(--s-4);
+    }
+    .grid .frame {
+      aspect-ratio: auto;
+    }
+  }
+</style>

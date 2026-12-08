@@ -1,0 +1,84 @@
+---
+import '@fontsource-variable/fraunces';
+import '@fontsource-variable/instrument-sans';
+import '../styles/global.css';
+import { business, hours } from '../data/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = `${business.name} · ${business.tagline} in the ${business.address.neighborhood}, ${business.address.city}`,
+  description = business.description,
+} = Astro.props;
+
+const dayCodes = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
+const b = business;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CafeOrCoffeeShop',
+  name: b.name,
+  telephone: b.phone,
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: b.address.street,
+    addressLocality: b.address.city,
+    addressRegion: b.address.region,
+    postalCode: b.address.postcode,
+    addressCountry: b.address.country,
+  },
+  openingHours: hours
+    .filter((h) => h.open)
+    .map((h) => `${dayCodes[h.day]} ${h.open}-${h.close}`),
+  acceptsReservations: true,
+  sameAs: [b.instagram.url],
+};
+---
+
+<!doctype html>
+<html lang="en-US">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#F6F1EA" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://images.unsplash.com" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <script is:inline>document.documentElement.classList.add('js');</script>
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <slot name="header" />
+    <main id="main">
+      <slot />
+    </main>
+    <slot name="footer" />
+    <script>
+      import '../scripts/cinema';
+      import '../scripts/swipe';
+    </script>
+  </body>
+</html>
+
+<style>
+  .skip {
+    position: absolute;
+    left: 1rem;
+    top: -4rem;
+    z-index: 100;
+    padding: 0.6rem 1rem;
+    background: var(--espresso);
+    color: var(--cream);
+    border-radius: var(--radius);
+  }
+  .skip:focus {
+    top: 1rem;
+  }
+</style>

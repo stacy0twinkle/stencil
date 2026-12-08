@@ -1,0 +1,124 @@
+---
+/**
+ * Sticky storytelling: the heading holds still while the three services scroll past.
+ */
+import Photo from './Photo.astro';
+import type { PhotoKey } from '../data/photos';
+
+const services: { time: string; title: string; text: string; photo: PhotoKey }[] = [
+  {
+    time: 'From 7:30 AM',
+    title: 'Coffee at the counter',
+    text: 'Espresso from a Brooklyn roaster: cortado, flat white or filter. Oat and almond milk cost nothing extra.',
+    photo: 'espressoShot',
+  },
+  {
+    time: 'From 7:30 AM',
+    title: 'Croissants from our oven',
+    text: 'Croissants, canelés and sourdough are baked here every morning. Canelés usually sell out by eleven.',
+    photo: 'croissantPlate',
+  },
+  {
+    time: 'From 6:30 PM',
+    title: 'Dinner and natural wine',
+    text: 'Six plates that change with the market each week, and eight wines by the glass. Tuesday to Saturday.',
+    photo: 'candlelit',
+  },
+];
+---
+
+<section class="section story snap fit" id="story" aria-labelledby="story-title">
+  <div class="wrap story__grid">
+    <div class="story__aside">
+      <div class="head">
+        <p class="label" data-reveal><b>02</b> The day</p>
+        <h2 id="story-title" data-reveal>Coffee, pastries and dinner</h2>
+        <p>One room from morning to night. Here is what we serve and when.</p>
+      </div>
+    </div>
+
+    <ol class="story__list swipe">
+      {services.map((s) => (
+        <li class="service">
+          <div class="frame service__photo" data-reveal>
+            <Photo name={s.photo} ratio={0.75} sizes="(min-width: 1024px) 56vw, 100vw" />
+          </div>
+          <div class="service__text">
+            <p class="service__time">{s.time}</p>
+            <h3 class="service__title">{s.title}</h3>
+            <p class="service__body">{s.text}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .story {
+    background: var(--stone);
+  }
+  .story__grid {
+    display: grid;
+    gap: var(--s-5);
+  }
+  .story__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    --swipe-w: 80%;
+    --swipe-w-md: 46%;
+  }
+  .service {
+    display: grid;
+    align-content: start;
+    gap: var(--s-4);
+  }
+  .service__photo {
+    aspect-ratio: 4 / 3;
+  }
+  .service__text {
+    display: grid;
+    gap: var(--s-2);
+    max-width: 34rem;
+  }
+  .service__time {
+    font-size: var(--t-sm);
+    font-weight: 600;
+    color: var(--accent-ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .service__title {
+    font-size: var(--t-xl);
+  }
+  .service__body {
+    color: var(--ink-soft);
+  }
+
+  @media (min-width: 1024px) {
+    .story__grid {
+      gap: 0;
+    }
+    .story__list {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--s-5);
+    }
+    .service {
+      gap: var(--s-4);
+    }
+    .service__photo {
+      aspect-ratio: auto;
+      height: clamp(200px, 34svh, 340px);
+    }
+  }
+  /* Short laptop screens */
+  @media (min-width: 1024px) and (max-height: 820px) {
+    .service {
+      gap: var(--s-3);
+    }
+    .service__photo {
+      height: clamp(120px, 25svh, 340px);
+    }
+  }
+</style>
