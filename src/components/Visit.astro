@@ -108,8 +108,8 @@ import Photo from './Photo.astro';
   }
   /* open | – | close in their own columns, so every row lines up */
   .hours .hours__dash {
-    width: 1.6em;
-    padding-inline: 0;
+    width: 2.4em;
+    padding-inline: 0.6em;
     text-align: center;
   }
   .hours .hours__from,
@@ -119,14 +119,24 @@ import Photo from './Photo.astro';
   .hours tr[aria-current] :is(th, td) {
     font-weight: 600;
   }
+  /* clear gap between the day and the times */
+  .hours th {
+    padding-right: var(--s-6);
+    white-space: nowrap;
+  }
+  /* "Today": a small, quiet tag beside the day, not a button */
   .hours tr[aria-current] th::after {
     content: 'Today';
-    margin-left: var(--s-2);
-    padding: 1px 6px;
-    background: var(--espresso);
-    color: var(--cream);
-    font-size: 0.8125rem;
-    border-radius: var(--radius);
+    display: inline-block;
+    margin-left: var(--s-3);
+    padding: 1px 8px;
+    border: 1px solid var(--terracotta);
+    border-radius: 999px;
+    color: var(--accent-ink, var(--terracotta));
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.5;
+    vertical-align: 1px;
   }
 
   .visit__cols {
@@ -164,7 +174,7 @@ import Photo from './Photo.astro';
       gap: var(--s-5) var(--s-7);
     }
     .hours :is(th, td) {
-      padding: 6px 0;
+      padding-block: 10px;
       font-size: 0.9375rem;
     }
   }
@@ -184,10 +194,15 @@ import Photo from './Photo.astro';
       gap: var(--s-2);
     }
     .hours :is(th, td) {
-      padding: 2px 0;
+      padding-block: 6px;
     }
     address {
       font-size: var(--t-lg);
+    }
+  }
+  @media (min-width: 1024px) and (max-height: 700px) {
+    .hours :is(th, td) {
+      padding-block: 4px;
     }
   }
 </style>
