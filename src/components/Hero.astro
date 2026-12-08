@@ -1,10 +1,6 @@
 ---
-import { business, features, fullAddress, hours, menuHref, tableHref, tableIsExternal } from '../data/site';
+import { business, features, fullAddress, menuHref, tableHref, tableIsExternal } from '../data/site';
 import Photo from './Photo.astro';
-
-const hoursData = JSON.stringify(hours.map(({ day, open, close }) => ({ day, open, close })));
-// No-JS fallback; scripts/hours.ts swaps in a live "Open now · until 10:00 PM".
-const fallback = `Open ${hours.filter((h) => h.open).length} days a week`;
 ---
 
 <section class="hero on-dark snap" id="top" aria-labelledby="hero-title">
@@ -26,17 +22,10 @@ const fallback = `Open ${hours.filter((h) => h.open).length} days a week`;
         )}
         <a class="btn btn--line" href={menuHref}>See the menu</a>
       </div>
-      <p class="hours" data-hours-status data-hours={hoursData}>
-        <span class="hours__dot" aria-hidden="true"></span>
-        <span data-hours-text>{fallback}</span>
-      </p>
     </div>
   </div>
 </section>
 
-<script>
-  import '../scripts/hours';
-</script>
 
 <style>
   .hero {
@@ -158,33 +147,13 @@ const fallback = `Open ${hours.filter((h) => h.open).length} days a week`;
     gap: var(--s-3);
     padding-top: var(--s-2);
   }
-  .hours {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--s-2);
-    justify-self: start;
-    font-size: var(--t-sm);
-    font-weight: 500;
-    color: #f0e6da;
-  }
-  .hours__dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: #a8968a;
-  }
-  .hours[data-open='true'] .hours__dot {
-    background: #8fbf73;
-    box-shadow: 0 0 0 4px rgb(143 191 115 / 0.22);
-  }
 
   /* Hero entrance (once, on load) — stagger is handled by the shared reveal system. */
   .hero__copy > :global(*) {
     transition-delay: calc(60ms + var(--i, 0) * 70ms) !important;
   }
-  /* Buttons and opening hours are there at once: no fade-in on the main actions */
-  .hero__copy > .hero__actions,
-  .hero__copy > .hours {
+  /* Buttons are there at once: no fade-in on the main actions */
+  .hero__copy > .hero__actions {
     opacity: 1 !important;
     transform: none !important;
     filter: none !important;
